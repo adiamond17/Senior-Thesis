@@ -15,6 +15,3 @@
 
 /output/summary_stats/*
 !/output/summary_stats/tables/
-
-# Exceeds GitHub's 100 MB per-file limit - regenerate with run_pipeline.ps1
-/data/raw/statcast/
