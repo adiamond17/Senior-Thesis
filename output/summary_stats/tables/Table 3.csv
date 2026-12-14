@@ -1,0 +1,6 @@
+unit,cells,total,p10.10%,p25.25%,median,p75.75%,p90.90%,max
+hitter x pitcher,249570,2496750,2,4,7,12,21,154
+hitter x pitcher x pitch type,723724,2487285,1,1,2,4,7,75
+hitter x pitch type,11541,2487285,2,7,50,245,628,3752
+pitcher x pitch type,6912,2487285,5,27,132,458,1010,5511
+hitter x pitch type (tracked swings),10616,1118827,2,5,29,124,306,1683

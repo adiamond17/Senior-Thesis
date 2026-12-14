@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matchup Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --orange: #F76900; --blue: #000E54; --dark: #0A1324;
+    --bg: #F5F7FA; --card: #FFFFFF; --border: #E2E8F0;
+    --text: #0A1324; --muted: #6B7280; --faint: #9CA3AF;
+  }
+  body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg);
+         color: var(--text); min-height: 100vh; font-size: 15px; }
+
+  /* Shell: a navy navigation rail on the left, then the topbar and body beside it.
+     This mirrors the Shiny build exactly, so the two deliveries of the same app do not
+     look like two different apps. */
+  .shell { display: flex; min-height: 100vh; }
+  .rail { width: 210px; min-width: 210px; background: var(--blue);
+          display: flex; flex-direction: column; }
+  .rail-brand { padding: 15px 14px; border-bottom: 1px solid #ffffff18;
+                display: flex; align-items: center; gap: 10px; min-height: 56px; }
+  .rail-brand .t1 { color: #fff; font-size: 16px; font-weight: 700; display: block;
+                    letter-spacing: -.01em; }
+  .rail-section { padding: 12px 14px 4px; color: #ffffff40; font-size: 10px;
+                  font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .rail-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+               margin: 1px 6px; border-radius: 6px; color: #fff; font-size: 14px;
+               font-weight: 500; background: var(--orange); }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { background: #fff; border-top: 3px solid var(--orange);
+            border-bottom: 1px solid var(--border); height: 56px; padding: 0 20px;
+            display: flex; align-items: center; gap: 10px; }
+  .topbar-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+
+  .layout { display: flex; flex: 1; min-height: 0; }
+  .sidebar { width: 250px; min-width: 250px; background: #fff;
+             border-right: 1px solid var(--border); padding: 16px 14px; }
+  .sb-section { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                letter-spacing: .08em; color: var(--faint); margin-bottom: 10px; }
+  .inp-label { font-size: 11px; font-weight: 700; text-transform: uppercase;
+               letter-spacing: .07em; color: var(--faint); display: block; margin-bottom: 5px; }
+  .inp-group { margin-bottom: 12px; }
+  .sidebar input { width: 100%; background: var(--bg); border: 1px solid var(--border);
+                   border-radius: 6px; padding: 8px 10px; font-size: 13px;
+                   color: var(--text); font-family: 'Inter', sans-serif; outline: none; }
+  .sidebar input:focus { border-color: var(--orange); }
+
+  /* Combobox.
+     A bare <input list="..."> leaves the whole roster invisible until the user guesses at
+     a spelling, and the browser's own datalist gives no affordance that there is a list to
+     open at all. This is a real dropdown: click to browse all 658 hitters or 797 pitchers,
+     type to filter, arrow keys and Enter to pick. It also carries the tracked-swing count
+     per row, which the datalist could only show as an OS-styled hint. */
+  .combo { position: relative; }
+  .combo input { padding-right: 26px; }
+  .combo-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+                 width: 0; height: 0; pointer-events: none;
+                 border-left: 4px solid transparent; border-right: 4px solid transparent;
+                 border-top: 5px solid var(--faint); transition: border-top-color .12s; }
+  .combo.open .combo-caret { border-top-color: var(--orange); }
+  .combo-list { display: none; position: absolute; z-index: 40;
+                top: calc(100% + 4px); left: 0; right: 0; max-height: 264px;
+                overflow-y: auto; background: #fff; border: 1px solid var(--border);
+                border-radius: 6px; padding: 4px 0;
+                box-shadow: 0 6px 20px rgba(10, 19, 36, .14); }
+  .combo.open .combo-list { display: block; }
+  .combo-opt { display: flex; justify-content: space-between; align-items: baseline;
+               gap: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px;
+               line-height: 1.3; }
+  .combo-opt.active { background: #F7690014; }
+  .combo-opt.sel { font-weight: 700; color: var(--blue); }
+  .combo-opt .k { font-size: 10px; color: var(--faint); white-space: nowrap; }
+  .combo-opt .k.warn { color: #92400E; }
+  .combo-empty { padding: 12px 10px; font-size: 12px; color: var(--faint);
+                 text-align: center; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0 10px; }
+  .meta-note { font-size: 11px; color: var(--faint); line-height: 1.7; }
+
+  .content { flex: 1; padding: 22px; overflow-y: auto; }
+
+  .badge { background: #000E5410; border: 1px solid #000E5428; border-radius: 8px;
+           padding: 10px 14px; margin-bottom: 14px; }
+  .badge-name { font-size: 15px; font-weight: 700; color: var(--blue); }
+  .badge-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .banner { background: #000E5408; border: 1px solid #000E5420; border-radius: 8px;
+            padding: 13px 15px; margin-bottom: 16px; font-size: 12.5px;
+            color: #374151; line-height: 1.65; }
+  .banner strong { color: var(--blue); }
+
+  .caveat { background: #F7690010; border: 1px solid #F7690038; border-radius: 8px;
+            padding: 11px 14px; margin-bottom: 16px; font-size: 12.5px;
+            color: #4B5563; line-height: 1.6; }
+  .caveat strong { color: #B34C00; }
+
+  /* The three predicted columns need a definition somewhere on the page, and the glossary
+     is reference rather than warning -- it takes the neutral navy treatment so the orange
+     stays reserved for the two things that actually limit a given card. */
+  .glossary { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+              padding: 13px 15px; margin-bottom: 16px; font-size: 12.5px;
+              color: #4B5563; line-height: 1.6; }
+  .glossary .g-hdr { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                     letter-spacing: .07em; color: var(--faint); margin-bottom: 9px; }
+  .glossary dl { display: grid; grid-template-columns: max-content 1fr; gap: 7px 14px; }
+  .glossary dt { font-weight: 700; color: var(--blue); white-space: nowrap; }
+  .glossary dd { margin: 0; }
+  .glossary .g-foot { margin-top: 10px; padding-top: 9px;
+                      border-top: 1px solid var(--border); color: var(--muted); }
+  .glossary .g-foot strong { color: #B34C00; }
+
+  .cmp-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  .cmp-card { background: var(--card); border: 1px solid var(--border);
+              border-radius: 8px; padding: 14px 16px; }
+  .cmp-card.accent { border-color: #F7690055; background: #F7690008; }
+  .cmp-val { font-size: 29px; font-weight: 800; line-height: 1; }
+  .cmp-val.muted { color: var(--faint); }
+  .cmp-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase;
+             letter-spacing: .07em; margin-top: 6px; font-weight: 600; }
+  /* "log5" uppercased and letter-spaced reads as LOGS -- the 5 and the S are the same
+     shape at 10px. The one label containing a digit keeps its own case. */
+  .cmp-lbl.nocaps { text-transform: none; letter-spacing: .01em; font-size: 12px; }
+  .cmp-sub { font-size: 11px; color: var(--faint); margin-top: 4px; line-height: 1.5; }
+
+  .band-wrap { margin-top: 10px; }
+  .band-track { position: relative; height: 6px; background: var(--border);
+                border-radius: 3px; overflow: hidden; }
+  .band-fill { position: absolute; height: 6px; background: #F7690066; border-radius: 3px; }
+  .band-tick { position: absolute; width: 2px; height: 6px; background: var(--orange); }
+  .band-txt { font-size: 10px; color: var(--faint); margin-top: 5px; }
+
+  .card { background: var(--card); border: 1px solid var(--border);
+          border-radius: 8px; overflow: hidden; margin-bottom: 18px; }
+  .card-hdr { padding: 10px 14px; border-bottom: 1px solid var(--border);
+              display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase;
+                letter-spacing: .05em; }
+  .card-sub { font-size: 11px; color: var(--faint); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th { background: var(--bg); padding: 9px 12px; text-align: left;
+             font-size: 11px; font-weight: 700; text-transform: uppercase;
+             letter-spacing: .06em; color: var(--muted);
+             border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid #F3F4F6; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #F9FAFB; }
+  .metric { font-weight: 600; color: #374151; white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hi { font-weight: 700; color: var(--orange); }
+  .dim { color: var(--faint); }
+  /* The usage bar sits on its own line under the number rather than beside it: inline it
+     wrapped unpredictably as the column narrowed, which read as a layout fault. */
+  .ubar { display: block; height: 5px; background: #000E5433;
+          border-radius: 3px; margin-top: 4px; }
+
+  .tag-desc { display: inline-block; background: var(--bg); border: 1px solid var(--border);
+              border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 700;
+              letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+  .pill { display: inline-flex; align-items: center; background: var(--bg);
+          border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px;
+          font-size: 11px; font-weight: 600; color: var(--muted); }
+  .pill.warn { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+
+  .placeholder { background: var(--bg); border: 1.5px dashed var(--border);
+                 border-radius: 8px; padding: 3rem 1rem; text-align: center;
+                 color: var(--muted); font-size: 14px; }
+  .placeholder .sub { font-size: 12px; margin-top: 6px; opacity: .8; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<div class="rail">
+  <div class="rail-brand">
+    <svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+      <polygon points="15,3 26,11 22,26 8,26 4,11" fill="#F76900" opacity="0.95"></polygon>
+      <polygon points="15,3 15,26 8,26 4,11" fill="#FFFFFF" opacity="0.16"></polygon>
+    </svg>
+    <div>
+      <span class="t1">Matchup Cards</span>
+    </div>
+  </div>
+  <div class="rail-section">Navigation</div>
+  <div class="rail-item">Matchup</div>
+</div>
+
+<div class="main">
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Matchup Cards</div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sb-section">Matchup</div>
+    <div class="inp-group">
+      <span class="inp-label">Hitter</span>
+      <div class="combo">
+        <input id="batterIn" placeholder="Search or click to browse&hellip;" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-autocomplete="list"
+               aria-controls="batterList" />
+        <span class="combo-caret" aria-hidden="true"></span>
+        <div class="combo-list" id="batterList" role="listbox"></div>
+      </div>
+    </div>
+    <div class="inp-group">
+      <span class="inp-label">Pitcher</span>
+      <div class="combo">
+        <input id="pitcherIn" placeholder="Search or click to browse&hellip;" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-autocomplete="list"
+               aria-controls="pitcherList" />
+        <span class="combo-caret" aria-hidden="true"></span>
+        <div class="combo-list" id="pitcherList" role="listbox"></div>
+      </div>
+    </div>
+    <hr class="divider" />
+    <div id="poolBox"></div>
+    <hr class="divider" />
+    <div class="meta-note" id="metaNote"></div>
+  </div>
+
+  <div class="content">
+    <div id="badge"></div>
+    <div class="banner" id="banner">Loading&hellip;</div>
+    <div id="cmp"></div>
+    <div id="card"></div>
+    <div id="caveats"></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+// The grid is ~273k pairs, far too much to hand the browser up front, so both the pair
+// layer and the card layer are sharded by pitcher and fetched on demand. Shards are
+// cached, so switching hitters against the same pitcher costs nothing after the first.
+let META = null, BATTERS = [], PITCHERS = [];
+const batByName = new Map(), pitByName = new Map();
+const shardCache = new Map();
+
+const PITCH_LABEL = {
+  FF:'Four-seam', SI:'Sinker', FC:'Cutter', SL:'Slider', ST:'Sweeper', SV:'Slurve',
+  CU:'Curveball', KC:'Knuckle-curve', CS:'Slow curve', CH:'Changeup', FS:'Splitter',
+  FO:'Forkball', KN:'Knuckleball', EP:'Eephus', SC:'Screwball', FA:'Fastball'
+};
+const plabel = t => PITCH_LABEL[t] || t;
+const pct = (x, d = 1) => (100 * x).toFixed(d) + '%';
+
+// ── CSV parsing ──────────────────────────────────────────────────────────────
+// fwrite quotes any field containing a comma, which player names always do
+// ("Schwarber, Kyle"), so a naive split on commas would shift every column after the
+// name by one. This walks the row and respects quoting.
+function parseCSV(txt) {
+  const lines = txt.trim().split(/\r?\n/);
+  const split = row => {
+    const out = []; let cur = '', inQ = false;
+    for (let i = 0; i <= row.length; i++) {
+      const c = row[i];
+      if (c === '"') { inQ = !inQ; }
+      else if ((c === ',' && !inQ) || i === row.length) { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    return out;
+  };
+  const head = split(lines[0]);
+  return lines.slice(1).map(l => {
+    const v = split(l), o = {};
+    head.forEach((h, i) => o[h] = v[i]);
+    return o;
+  });
+}
+
+async function fetchShard(kind, pitcherId) {
+  const key = kind + '/' + pitcherId;
+  if (shardCache.has(key)) return shardCache.get(key);
+  const res = await fetch(`${kind}/${pitcherId}.csv`);
+  if (!res.ok) { shardCache.set(key, null); return null; }
+  const rows = parseCSV(await res.text());
+  shardCache.set(key, rows);
+  return rows;
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+async function boot() {
+  try {
+    const [m, p] = await Promise.all([
+      fetch('meta.json').then(r => r.json()),
+      fetch('players.json').then(r => r.json())
+    ]);
+    META = m; BATTERS = p.batters; PITCHERS = p.pitchers;
+  } catch (e) {
+    document.querySelector('.content').innerHTML =
+      '<div class="placeholder" style="color:#DC2626;">Could not load meta.json / players.json.' +
+      '<div class="sub">Run code/07_app_export.R and copy output/app_data/ next to this page.</div></div>';
+    return;
+  }
+
+  const batCombo = setupCombo('batterIn',  'batterList',  BATTERS,  batByName);
+  const pitCombo = setupCombo('pitcherIn', 'pitcherList', PITCHERS, pitByName);
+
+  document.getElementById('banner').innerHTML =
+    '<strong>How to read this:</strong> The matchup score swaps each hitter\'s swing profile ' +
+    'onto the pitches this pitcher actually threw to that platoon side, then predicts each one. ' +
+    '<strong>It does not look up what the two have done against each other</strong>, since most ' +
+    'pairs here have never met, which is the case the model exists to serve. Collapsed to a ' +
+    'single number it loses to log5 (pair correlation ' +
+    META.pair_wcor_matchup.toFixed(3) + ' against ' + META.pair_wcor_log5.toFixed(3) +
+    ' on the 2026 holdout), so both are shown. What log5 cannot produce is the breakdown ' +
+    'by pitch type below.';
+
+  document.getElementById('metaNote').innerHTML =
+    `${META.n_batters.toLocaleString()} hitters &times; ${META.n_pitchers.toLocaleString()} pitchers<br>` +
+    `${META.n_pairs.toLocaleString()} scored matchups<br>` +
+    `${META.n_observed.toLocaleString()} of them actually met in 2026`;
+
+  // Open on the worked example from the Results chapter where it exists.
+  batCombo.set('Schwarber, Kyle');
+  pitCombo.set('Sale, Chris');
+  render();
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// The player lists have no qualification floor, so 179 hitters and 242 pitchers have less
+// than 150 tracked prior swings and 265 of those have none at all. Their cards render
+// exactly like everyone else's. The warning on the card is necessary but it arrives after
+// the choice; the count belongs in the list, where it can inform the choice instead.
+//
+// Closing without a valid pick restores the last committed name rather than leaving a
+// half-typed string in the box: render() looks the value up by exact name, so an
+// uncommitted string would silently leave the card showing a different matchup from the
+// one the input appears to name.
+function setupCombo(inputId, listId, arr, map) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  const wrap  = input.closest('.combo');
+  const THIN  = (META && META.thin_tracked_swings) || 150;
+  let shown = [], active = -1, chosen = '';
+
+  arr.forEach(d => map.set(d.name, d.id));
+
+  const depth = k => !Number.isFinite(+k) ? ''
+    : +k === 0   ? '<span class="k warn">no tracked history</span>'
+    : +k < THIN  ? `<span class="k warn">thin &mdash; ${(+k).toLocaleString()} tracked</span>`
+                 : `<span class="k">${(+k).toLocaleString()} tracked</span>`;
+
+  function build(q) {
+    const needle = (q || '').trim().toLowerCase();
+    shown = needle ? arr.filter(d => d.name.toLowerCase().includes(needle)) : arr;
+    if (!shown.length) {
+      list.innerHTML = '<div class="combo-empty">No player matches that</div>';
+      active = -1;
+      return;
+    }
+    list.innerHTML = shown.map((d, i) =>
+      `<div class="combo-opt${d.name === chosen ? ' sel' : ''}" role="option" data-i="${i}">` +
+      `<span>${esc(d.name)}</span>${depth(d.k)}</div>`).join('');
+    active = shown.findIndex(d => d.name === chosen);
+    // While filtering, the selected name is usually not in the matches. Arming the top
+    // match means Enter does the obvious thing after typing.
+    if (active < 0 && needle) active = 0;
+    paint(true);
+  }
+
+  function paint(jump) {
+    const opts = list.children;
+    for (let i = 0; i < opts.length; i++) opts[i].classList.toggle('active', i === active);
+    if (jump && active >= 0 && opts[active]) opts[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  const isOpen = () => wrap.classList.contains('open');
+
+  // The class goes on BEFORE the list is built: scrollIntoView is a no-op on a
+  // display:none element, so building first would always open the list at A-for-Abrams
+  // instead of at the name currently in the box.
+  function open(q) {
+    wrap.classList.add('open');
+    input.setAttribute('aria-expanded', 'true');
+    build(q);
+  }
+
+  // Restoring on close is what keeps the box and the card in agreement.
+  function close(restore) {
+    wrap.classList.remove('open');
+    input.setAttribute('aria-expanded', 'false');
+    if (restore && input.value !== chosen) input.value = chosen;
+  }
+
+  function choose(i) {
+    const d = shown[i];
+    if (!d) return;
+    chosen = d.name;
+    input.value = d.name;
+    close(false);
+    render();
+  }
+
+  input.addEventListener('focus', () => open(''));
+  input.addEventListener('mousedown', () => { if (!isOpen()) setTimeout(() => open(''), 0); });
+  input.addEventListener('input', () => open(input.value));
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen()) { open(''); return; }
+      if (!shown.length) return;
+      active = e.key === 'ArrowDown'
+        ? (active + 1) % shown.length
+        : (active <= 0 ? shown.length : active) - 1;
+      paint(true);
+    } else if (e.key === 'Enter') {
+      if (isOpen() && active >= 0) { e.preventDefault(); choose(active); }
+    } else if (e.key === 'Escape') {
+      close(true);
+      // Leave the field focused so the keyboard user is not dropped back to the page.
+    } else if (e.key === 'Tab') {
+      close(true);
+    }
+  });
+
+  // mousedown, not click: the input's blur fires first on click and would close the list
+  // out from under the pointer.
+  list.addEventListener('mousedown', e => {
+    const opt = e.target.closest('.combo-opt');
+    if (!opt) return;
+    e.preventDefault();
+    choose(+opt.dataset.i);
+  });
+  list.addEventListener('mousemove', e => {
+    const opt = e.target.closest('.combo-opt');
+    if (!opt) return;
+    const i = +opt.dataset.i;
+    if (i !== active) { active = i; paint(false); }
+  });
+
+  document.addEventListener('mousedown', e => {
+    if (isOpen() && !wrap.contains(e.target)) close(true);
+  });
+
+  return {
+    set(want) {
+      const hit = arr.find(d => d.name === want) || arr[0];
+      chosen = hit ? hit.name : '';
+      input.value = chosen;
+    }
+  };
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function showPlaceholder(msg, sub) {
+  document.getElementById('cmp').innerHTML =
+    `<div class="placeholder">${msg}${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+  document.getElementById('card').innerHTML = '';
+  document.getElementById('caveats').innerHTML = '';
+  document.getElementById('badge').innerHTML = '';
+  document.getElementById('poolBox').innerHTML = '';
+}
+
+function band(centre, half, axisMax = 0.60) {
+  const lo = Math.max(0, centre - half), hi = Math.min(axisMax, centre + half);
+  const p = x => (100 * x / axisMax).toFixed(1) + '%';
+  return `<div class="band-wrap">
+    <div class="band-track">
+      <div class="band-fill" style="left:${p(lo)};width:${p(hi - lo)};"></div>
+      <div class="band-tick" style="left:${p(centre)};"></div>
+    </div>
+    <div class="band-txt">${pct(lo)} &ndash; ${pct(hi)} (1 SD)</div>
+  </div>`;
+}
+
+// Pool depth is about this pitcher's arsenal this season; profile depth is about how much
+// prior history the two players' profiles rest on. They fail independently, so both are
+// shown. Tracked swings rather than all swings: the swing-profile features need Hawk-Eye
+// bat tracking, and a hitter with 2,000 untracked prior swings still has no swing profile.
+function depthBox(s) {
+  const bk = Number.isFinite(+s.b_n_trk) ? +s.b_n_trk : null;
+  const pk = Number.isFinite(+s.p_n_trk) ? +s.p_n_trk : null;
+  if (bk === null || pk === null) return '';
+  const THIN = META.thin_tracked_swings || 150;
+  const row = (lbl, k) => `<div><span style="color:#6B7280;">${lbl} </span>
+    <span class="pill ${k < THIN ? 'warn' : ''}">${k.toLocaleString()} tracked</span></div>`;
+  return `<div class="sb-section">Profile depth</div>
+    <div style="font-size:12px; color:#374151; line-height:1.8;">
+      <div>Prior swings the profiles are built on, bat-tracked only.</div>
+      ${row('Hitter', bk)}${row('Pitcher', pk)}
+    </div>`;
+}
+
+async function render() {
+  const bName = document.getElementById('batterIn').value;
+  const pName = document.getElementById('pitcherIn').value;
+  const bId = batByName.get(bName), pId = pitByName.get(pName);
+  if (bId == null || pId == null) {
+    showPlaceholder('Pick a hitter and a pitcher', 'Start typing to search either list.');
+    return;
+  }
+
+  const [prs, cds] = await Promise.all([
+    fetchShard('pairs', pId), fetchShard('cards', pId)
+  ]);
+  const s = prs ? prs.find(r => +r.batter === +bId) : null;
+  if (!s) {
+    showPlaceholder('This pitcher has too few pitches to that hitter\'s platoon side to score',
+                    'The model needs a minimum pool of the pitcher\'s own pitches. Try another matchup.');
+    return;
+  }
+
+  const num = k => parseFloat(s[k]);
+  // "Met" means met often enough to have a readable rate, not met at all. Below the
+  // validation floor an observed whiff rate is one or two events rather than a rate, and
+  // showing it beside the prediction in the same type would invite a comparison the
+  // sample cannot support.
+  const nObs = +s.swings_obs;
+  const met  = nObs >= META.min_obs_swings;
+
+  document.getElementById('badge').innerHTML = `
+    <div class="badge-name">${bName} &nbsp;vs.&nbsp; ${pName}</div>
+    <div class="badge-meta">Bats ${s.stand} &middot;
+      ${(+s.n_own).toLocaleString()} own pitches in the pool &middot;
+      ${met ? `Faced him on ${nObs} swings in 2026`
+            : nObs > 0 ? `Faced him on only ${nObs} swings in 2026`
+                       : 'Never faced him in 2026'}</div>`;
+
+  document.getElementById('poolBox').innerHTML = `
+    <div class="sb-section">Pool</div>
+    <div style="font-size:12px; color:#374151; line-height:1.8;">
+      <div>Own pitches: ${(+s.n_own).toLocaleString()}</div>
+      <div>Borrowed: ${(+s.n_borrow).toLocaleString()}</div>
+      <div><span class="pill ${num('own_share') < 0.6 ? 'warn' : ''}">${(100 * num('own_share')).toFixed(0)}% own</span></div>
+    </div>
+    ${depthBox(s)}`;
+
+  document.getElementById('cmp').innerHTML = `
+    <div class="cmp-row">
+      <div class="cmp-card accent">
+        <div class="cmp-val">${pct(num('xWhiff'))}</div>
+        <div class="cmp-lbl">Matchup score &mdash; whiff per swing</div>
+        ${band(num('xWhiff'), META.band_whiff)}
+        <div class="cmp-sub">Arsenal-weighted over the pitcher's own pitches.</div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-val">${pct(num('base_log5'))}</div>
+        <div class="cmp-lbl nocaps">log5 baseline</div>
+        <div class="cmp-sub">From season rates alone: hitter ${pct(num('b_whiff'))},
+          pitcher ${pct(num('p_whiff'))}.</div>
+      </div>
+      <div class="cmp-card">
+        <div class="cmp-val${met ? '' : ' muted'}">${met ? pct(num('whiff_obs')) : '&mdash;'}</div>
+        <div class="cmp-lbl">Observed 2026</div>
+        <div class="cmp-sub">${met
+          ? `On ${nObs} swings &mdash; itself noisy at this sample size.`
+          : nObs > 0 ? `Only ${nObs} swings &mdash; too few to read as a rate.`
+                     : 'These two never faced each other.'}</div>
+      </div>
+    </div>`;
+
+  // Per-pitch-type card
+  const rows = (cds || []).filter(r => +r.batter === +bId && r.stand === s.stand)
+                          .sort((a, b) => parseFloat(b.usage) - parseFloat(a.usage));
+  if (!rows.length) {
+    document.getElementById('card').innerHTML =
+      '<div class="card"><div class="placeholder">No per-pitch breakdown for this matchup</div></div>';
+  } else {
+    const maxW = Math.max(...rows.map(r => parseFloat(r.xWhiff)));
+    const maxU = Math.max(...rows.map(r => parseFloat(r.usage)));
+    const body = rows.map(r => {
+      const w = parseFloat(r.xWhiff), u = parseFloat(r.usage);
+      return `<tr>
+        <td class="metric">${plabel(r.pitch_type)}</td>
+        <td class="num">${pct(u)}<span class="ubar" style="width:${(46 * u / maxU).toFixed(0)}px"></span></td>
+        <td class="num dim">${parseFloat(r.velo).toFixed(1)}</td>
+        <td class="num${w === maxW ? ' hi' : ''}">${pct(w)}</td>
+        <td class="num dim">${parseFloat(r.xContact).toFixed(3)}</td>
+        <td class="num dim">${parseFloat(r.xDamage).toFixed(3)}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('card').innerHTML = `
+      <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">By pitch type</span>
+          <span class="card-sub">${pName}'s arsenal to ${s.stand}HH hitters</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Pitch</th><th>Usage</th><th>Velo</th><th>Predicted whiff</th>
+            <th>Contact quality<span class="tag-desc">desc</span></th>
+            <th>xDamage / swing<span class="tag-desc">desc</span></th>
+          </tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>`;
+  }
+
+  let cav = `<div class="glossary">
+    <div class="g-hdr">What the three predicted columns mean</div>
+    <dl>
+      <dt>Predicted whiff</dt>
+      <dd>The chance a swing at that pitch type misses entirely &mdash; swinging strikes
+        divided by swings. This is the predictive column, and the one the uncertainty band
+        above applies to.</dd>
+      <dt>Contact quality</dt>
+      <dd>Expected xwOBA <em>given the ball is put in play</em> &mdash; how well struck the
+        batted ball is when contact happens. It says nothing about how often contact
+        happens, so a pitch can be hard to make contact against and still sit high here.</dd>
+      <dt>xDamage / swing</dt>
+      <dd>Contact quality multiplied by the chance the swing puts the ball in play, giving
+        expected offensive production per swing. It folds the whiff and the contact columns
+        into one number, so it is the one to read when you want the net effect on the
+        hitter.</dd>
+    </dl>
+    <div class="g-foot"><strong>The last two are descriptive, not forecasts.</strong>
+      A typical matchup supplies about five batted balls, which leaves only
+      ${(100 * META.damage_signal_share).toFixed(1)}% of the variance in matchup-level damage
+      as real signal and caps any method's pair correlation at
+      ${META.damage_ceiling.toFixed(3)}. Use them to order the pitches within a card, not to
+      read the levels as predictions.</div></div>`;
+  if (num('own_share') < 0.6) {
+    cav += `<div class="caveat"><strong>Thin pool.</strong>
+      Only ${(+s.n_own).toLocaleString()} of this pitcher's own pitches to ${s.stand}-handed
+      hitters are available, so ${(100 * (1 - num('own_share'))).toFixed(0)}% of this card is
+      borrowed from pitchers who throw similar stuff. The thesis's own control finds that
+      borrowing helps mainly by pooling more pitches rather than by pooling similar ones,
+      so treat a borrowed card as a league-shaped estimate.</div>`;
+  }
+
+  // Profile depth is a different failure from pool depth. The player lists carry no
+  // qualification floor, so a debutant sits in the dropdown beside an everyday player and
+  // gets the same layout and the same band. The band cannot be fixed per player: it is one
+  // thesis-wide figure estimated on a validation sample that DID have a floor, and
+  // re-deriving it from the thin profiles it would describe would be a noisier number
+  // wearing the look of a more honest one. State the shortfall instead of faking precision.
+  const bk = Number.isFinite(+s.b_n_trk) ? +s.b_n_trk : null;
+  const pk = Number.isFinite(+s.p_n_trk) ? +s.p_n_trk : null;
+  const THIN = META.thin_tracked_swings || 150;
+  if (bk !== null && pk !== null && (bk < THIN || pk < THIN)) {
+    const who = [
+      bk < THIN ? `the hitter on ${bk.toLocaleString()} tracked prior swings` : null,
+      pk < THIN ? `the pitcher on ${pk.toLocaleString()} tracked prior swings` : null
+    ].filter(Boolean).join(' and ');
+    cav += `<div class="caveat"><strong>Thin profile.</strong>
+      This card is built with ${who}, below the ${THIN.toLocaleString()} the band was
+      measured on. The band shown is the thesis figure and does not widen to reflect that,
+      so treat it as a floor on the uncertainty here rather than the whole of it. Where a
+      profile is this thin the model is leaning on league priors, and the card describes a
+      player type more than a player.</div>`;
+  }
+  document.getElementById('caveats').innerHTML = cav;
+}
+
+boot();
+</script>
+</body>
+</html>

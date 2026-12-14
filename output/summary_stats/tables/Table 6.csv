@@ -1,0 +1,8 @@
+rung,adds,features
+1,Pitch and situation,32
+2,Batter overall profile,39
+3,Batter profile by pitch class,46
+4,Pitcher profile,52
+5,"Swing shape: length, direction, tilt",58
+6,"Miss distance, hitter side",62
+7,"Miss distance, pitcher side",65

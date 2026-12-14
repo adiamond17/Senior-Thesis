@@ -1,0 +1,8 @@
+features,n_feat,rounds,AUC,logloss,AUC_gain_vs_pitch_only
+1. pitch + context,32,975,0.7874,0.42993,0
+2. + batter overall profile,39,2000,0.7965,0.42291,0.0091
+3. + batter profile by class,46,2000,0.7979,0.42097,0.0105
+4. + pitcher profile,52,1699,0.7993,0.41977,0.0119
+5. + swing shape (len/dir/tilt),58,1980,0.8005,0.4187,0.0131
+"6. + miss distance, hitter side",62,1999,0.8005,0.41906,0.0131
+"7. + miss distance, pitcher (full)",65,1993,0.8,0.4195,0.0126

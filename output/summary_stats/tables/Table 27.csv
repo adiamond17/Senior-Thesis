@@ -1,0 +1,7 @@
+method,pair_wcor,pair_wRMSE,swing_RMSE,swing_R2
+1. batter prior only,0.1602,0.07795,0.27273,-0.01112
+2. pitcher prior only,0.1657,0.07565,0.27208,-0.00631
+3. multiplicative B x P / L (the log5 analogue),0.2263,0.07639,0.27229,-0.00785
+"4. log5 odds form, for comparison",0.226,0.07638,0.27228,-0.00784
+"5. matchup score (xDamage, unweighted pool)",0.1966,0.07705,0.27247,-0.00922
+"6. matchup score (xDamage, propensity-weighted)",0.2021,0.08477,0.27475,-0.0262

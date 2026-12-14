@@ -1,0 +1,6 @@
+method,pair_wcor,pair_wRMSE,swing_AUC,swing_logloss
+1. batter prior only,0.3559,0.12584,0.5755,0.52737
+2. pitcher prior only,0.1853,0.13283,0.5407,0.53281
+"3. log5 (both, no interaction)",0.4014,0.12367,0.587,0.52575
+4. matchup score (propensity-weighted pool),0.3818,0.12886,0.5825,0.52989
+5. matchup score (unweighted pool),0.3783,0.12551,0.5816,0.52712

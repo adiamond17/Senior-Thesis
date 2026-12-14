@@ -1,0 +1,7 @@
+score,method,wcor,wRMSE
+unweighted,own only (no borrowing),0.3681,0.12643
+unweighted,borrow from SHUFFLED families,0.3784,0.12552
+unweighted,borrow from REAL families,0.3783,0.12551
+propensity-weighted,own only (no borrowing),0.3742,0.1293
+propensity-weighted,borrow from SHUFFLED families,0.3804,0.12894
+propensity-weighted,borrow from REAL families,0.3818,0.12886

@@ -1,0 +1,6 @@
+variable,behavior,treatment
+Arm angle,"Neutral (R median 37.8 deg, L 39.0 deg)",Raw
+Arm-side HB,Already normalized by Statcast,Raw
+"IVB, release height",Neutral,Raw
+Release side,"Signed (R -1.88, L +2.07)",Mirrored
+Batter-relative break,Flips sign with the hitter,Excluded

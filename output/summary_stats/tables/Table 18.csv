@@ -1,0 +1,5 @@
+model,within_bin_AUC,mean_bin_AUC,bins,gain_vs_pitch_only
+1. pitch + context,0.6805,0.6545,1886,0
+2. + batter overall,0.7042,0.6755,1886,0.0237
+3. + batter by class,0.7088,0.6766,1886,0.0283
+4. + pitcher (full),0.713,0.6823,1886,0.0325

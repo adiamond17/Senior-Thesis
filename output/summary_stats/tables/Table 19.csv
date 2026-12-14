@@ -1,0 +1,8 @@
+features,rounds,RMSE,R2
+1. pitch + context,184,0.37593,0.0266
+2. + batter overall profile,312,0.37448,0.0341
+3. + batter profile by class,402,0.37517,0.0305
+4. + pitcher profile,226,0.3748,0.0325
+5. + swing shape (len/dir/tilt),300,0.37456,0.0337
+"6. + miss distance, hitter side",256,0.37438,0.0346
+"7. + miss distance, pitcher (full)",332,0.37458,0.0336

@@ -1,0 +1,4 @@
+method,matchups,pair_wcor,pair_wRMSE,swing_AUC,swing_logloss
+1. log5 (preseason by construction),2239,0.411,0.1232,0.5891,0.52532
+"2. matchup score, 2026 arsenals (conditional)",2239,0.3819,0.12543,0.5824,0.527
+"3. matchup score, 2024-25 arsenals (preseason)",2239,0.3739,0.12537,0.5809,0.52694

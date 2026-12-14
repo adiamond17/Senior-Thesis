@@ -1,0 +1,9 @@
+quantity,whiff,damage
+Matchups,2397,2397
+Median swings per matchup,14,14
+Observed variance,0.018122,0.005258
+Sampling variance,0.011624,0.004978
+Signal variance,0.006498,0.000279
+Signal share,0.3586,0.0531
+Ceiling on pair correlation,0.5988,0.2305
+Floor on weighted RMSE,0.10781,0.07056

@@ -1,0 +1,4 @@
+model,AUC,logloss
+H1 random intercepts,0.7452,0.45368
+H2 + pitch-class slope,0.7463,0.45299
+H3 + curved fixed effects,0.7659,0.44901

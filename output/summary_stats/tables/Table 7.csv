@@ -1,0 +1,3 @@
+version,bias,logloss,AUC
+raw,0.01243,0.4195,0.8
+Platt-calibrated,0.01265,0.41979,0.8

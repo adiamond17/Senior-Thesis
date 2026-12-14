@@ -1,0 +1,4 @@
+quantity,definition,scale
+xWhiff,the chance the swing is a swing and miss,"Probability, 0-1"
+xContact,"how productive the batted ball is, conditional on contact being made",xwOBA
+xDamage,expected offensive production per swing,xwOBA per swing

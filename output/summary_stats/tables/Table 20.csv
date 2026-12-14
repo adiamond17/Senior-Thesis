@@ -1,0 +1,8 @@
+grp,term,sd_linear,sd_curved,sd_oneperPA,range_pct,ci_lo,ci_hi
+pitcher,Intercept,0.1969,0.2015,0.1921,4.8,0.1785,0.2128
+batter,Intercept,0.4625,0.5019,0.4699,8.5,0.4164,0.4952
+batter,"Slope, breaking balls",0.3534,0.3913,0.3561,10.7,0.2992,0.3888
+batter,"Slope, offspeed",0.4093,0.4403,0.4085,7.8,0.341,0.4493
+batter,"Cor(intercept, breaking balls)",-0.4839,-0.5256,-0.5117,-8.6,-0.5651,-0.3433
+batter,"Cor(intercept, offspeed)",-0.3452,-0.4261,-0.328,-28.4,-0.4621,-0.2138
+batter,"Cor(breaking balls, offspeed)",0.9323,0.9527,0.9238,3.1,0.8455,0.9989

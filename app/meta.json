@@ -1,0 +1,20 @@
+{
+  "season": 2026,
+  "league_whiff": 0.22940,
+  "band_whiff": 0.06426,
+  "band_damage": 0.03095,
+  "wrmse_whiff": 0.12551,
+  "noise_floor_whiff": 0.10781,
+  "wrmse_damage": 0.07705,
+  "noise_floor_damage": 0.07056,
+  "pair_wcor_matchup": 0.37830,
+  "pair_wcor_log5": 0.40140,
+  "damage_signal_share": 0.05310,
+  "damage_ceiling": 0.23050,
+  "min_obs_swings": 12,
+  "thin_tracked_swings": 150,
+  "n_pairs": 509271,
+  "n_batters": 658,
+  "n_pitchers": 797,
+  "n_observed": 2397
+}
